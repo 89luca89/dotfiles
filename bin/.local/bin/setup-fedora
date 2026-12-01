@@ -74,6 +74,7 @@ sudo firewall-cmd --set-default-zone=drop
 sudo firewall-cmd --permanent --add-port=22/tcp
 sudo firewall-cmd --permanent --add-service=mosh
 # drop also blocks mDNS replies, which avahi needs to find the network printer
+sudo firewall-cmd --permanent --add-service=ipp
 sudo firewall-cmd --permanent --add-service=mdns
 sudo firewall-cmd --reload
 
