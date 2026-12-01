@@ -57,6 +57,7 @@ set sort = reverse-last-date
 set sort_aux = date
 set index_format = "%4C %Z %[%b %d %H:%M] %-15.15L (%<l?%4l&%4c>) %s"
 set beep_new
+set askcc
 set timeout = 60
 set pager_index_lines = 10
 set pager_stop = no
