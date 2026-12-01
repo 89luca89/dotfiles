@@ -1,15 +1,26 @@
-/* Dark Reader static theme: default rules, high-contrast palette.
-   Palette (edit these values, rules below use them directly):
-     background  rgb(0, 0, 0)        #000000
-     text        rgb(255, 255, 255)  #ffffff  (headings and cite too)
-     inputs      rgb(24, 24, 24)     #181818  (buttons, inputs, all states)
+/* Dark Reader static theme, "transparent" variant of dark-reader-static-chromium.css.
+   Only the page itself is painted black. Every other element gets a transparent
+   background, so the black page shows through and invisible layers (popover
+   wrappers, video overlays, click-catchers) stay invisible. Things that float
+   over the page (dialogs, menus, tooltips, sticky bars) get an opaque background.
+   Palette:
+     page        rgb(0, 0, 0)        #000000
+     text        rgb(255, 255, 255)  #ffffff
+     surfaces    rgb(24, 24, 24)     #181818  dialogs, menus, tooltips, inputs, buttons
      borders     rgb(37, 37, 37)     #252525
-     links       rgb(102, 178, 255)  (only non-gray color) */
-/* Common theme */
+     links       rgb(102, 156, 255)  Chromium's output for a typical link blue (#0969da)
+     visited     rgb(162, 149, 234)  Chromium's output for a typical visited purple (#6a60b0)
+   YouTube's video player (.html5-video-player, also in embeds) is left untouched. */
+
+/* Page: black */
 html,
-body,
-:not([style*="background-color:"]):not(iframe) {
+body {
     background-color: rgb(0, 0, 0) !important;
+}
+/* Everything else: transparent (elements with an inline background keep it, as in
+   the default theme) */
+:not([style*="background-color:"]):not(iframe):where(:not(html, body, .html5-video-player *)) {
+    background-color: transparent !important;
 }
 html,
 body,
@@ -30,40 +41,20 @@ cite:not([style*="color:"]) {
 }
 input:not([style*="background-color:"]),
 textarea:not([style*="background-color:"]),
-button:not([style*="background-color:"]),
-[role="button"] {
+button:not([style*="background-color:"]):where(:not(.html5-video-player *)) {
     background-color: rgb(24, 24, 24) !important;
 }
-input:not([style*="background-color:"]):hover,
-textarea:not([style*="background-color:"]):hover,
-button:not([style*="background-color:"]):hover,
-[role="button"]:hover {
-    background-color: rgb(24, 24, 24) !important;
+/* Links: no hover/active color shift, as in Chromium; visited links get their own color */
+a:not([style*="color:"]):where(:not(.html5-video-player *)) {
+    color: rgb(102, 156, 255) !important;
 }
-input:not([style*="background-color:"]):active, input:not([style*="background-color:"]):focus,
-textarea:not([style*="background-color:"]):active, textarea:not([style*="background-color:"]):focus,
-button:not([style*="background-color:"]):active, button:not([style*="background-color:"]):focus,
-[role="button"]:active, [role="button"]:focus {
-    background-color: rgb(24, 24, 24) !important;
-}
-a:not([style*="color:"]) {
-    color: rgb(102, 178, 255) !important;
-}
-a:not([style*="color:"]):hover {
-    color: rgb(122, 190, 255) !important;
-}
-a:not([style*="color:"]):active, a:not([style*="color:"]):focus {
-    color: rgb(142, 201, 255) !important;
+a:not([style*="color:"]):where(:not(.html5-video-player *)):visited {
+    color: rgb(162, 149, 234) !important;
 }
 :not([style*="border-color:"]),
 ::before,
 ::after {
     border-color: rgb(37, 37, 37) !important;
-}
-div:empty,
-.sr-reader *,
-.sr-backdrop {
-    background-color: rgba(0, 0, 0, 0.5) !important;
 }
 input::placeholder,
 textarea::placeholder {
@@ -72,4 +63,83 @@ textarea::placeholder {
 input:not([style*="background-image:"]),
 textarea:not([style*="background-image:"]) {
     background-image: none !important;
+}
+
+/* Dark scrollbars, checkboxes, radios, selects and date pickers */
+:root {
+    color-scheme: dark !important;
+}
+
+/* Sticky bars: opaque, so content scrolling underneath doesn't show through */
+html :is(header, nav, [role="banner"], [role="navigation"]):where(:not(.html5-video-player *)) {
+    background-color: rgb(0, 0, 0) !important;
+}
+
+/* Things that float over the page: opaque, or the text beneath shows through.
+   Native dialogs and popovers, ARIA roles, then react-modal (Slack), Bootstrap,
+   MUI, Angular Material, Tippy, Radix and GitHub's Primer. */
+html :is(
+    dialog, [popover],
+    [role="dialog"]:not(.modal), [role="alertdialog"], [aria-modal="true"]:not(.modal),
+    [role="menu"], [role="listbox"], [role="tooltip"],
+    .ReactModal__Content,
+    .modal-content, .dropdown-menu, .popover, .tooltip-inner, .toast, .offcanvas,
+    .MuiPopover-paper, .MuiMenu-paper, .MuiDialog-paper, .MuiTooltip-tooltip,
+    .MuiDrawer-paper, .MuiAutocomplete-paper,
+    .mat-mdc-menu-panel, .mat-mdc-select-panel, .mat-mdc-autocomplete-panel,
+    .mat-mdc-dialog-surface, .mdc-tooltip__surface,
+    .tippy-box, [data-radix-popper-content-wrapper] > *,
+    .Overlay, .Popover-message
+):where(:not(.html5-video-player *)) {
+    background-color: rgb(24, 24, 24) !important;
+}
+
+/* Inline white backgrounds: Chromium darkens light backgrounds even when they're
+   set inline; the rules above leave inline-styled elements alone */
+[style*="background-color:white" i],
+[style*="background-color: white" i],
+[style*="background-color:#fff" i],
+[style*="background-color: #fff" i],
+[style*="background-color:rgb(255,255,255)" i],
+[style*="background-color:rgb(255, 255, 255)" i],
+[style*="background-color: rgb(255,255,255)" i],
+[style*="background-color: rgb(255, 255, 255)" i] {
+    background-color: rgb(0, 0, 0) !important;
+    color: rgb(255, 255, 255) !important;
+}
+
+/* Gmail message bodies: HTML emails set background and text colors inline on nearly
+   every element. Flatten them, keeping links in the link colors. */
+html .a3s,
+html .a3s * {
+    background-color: rgb(0, 0, 0) !important;
+    color: rgb(255, 255, 255) !important;
+    border-color: rgb(37, 37, 37) !important;
+}
+html .a3s a {
+    color: rgb(102, 156, 255) !important;
+}
+html .a3s a:visited {
+    color: rgb(162, 149, 234) !important;
+}
+
+/* Slack: a white ::before layer behind scrolling panes, and a white gradient
+   behind the message box (fades messages out under it). Same fade, in black. */
+html .c-scrollbar__hider::before {
+    background-color: transparent !important;
+}
+html :is(.workspace__primary_view_footer, .p-workspace__primary_view_footer--float) {
+    background-image: linear-gradient(rgba(0, 0, 0, 0), rgb(0, 0, 0) 8px) !important;
+}
+
+/* Black SVG icons: Chromium flips dark SVG fills and strokes to light */
+svg[fill="#000" i], svg [fill="#000" i],
+svg[fill="#000000" i], svg [fill="#000000" i],
+svg[fill="black" i], svg [fill="black" i] {
+    fill: rgb(255, 255, 255) !important;
+}
+svg[stroke="#000" i], svg [stroke="#000" i],
+svg[stroke="#000000" i], svg [stroke="#000000" i],
+svg[stroke="black" i], svg [stroke="black" i] {
+    stroke: rgb(255, 255, 255) !important;
 }
