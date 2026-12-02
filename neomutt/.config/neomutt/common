@@ -1,8 +1,6 @@
 bind index,pager g noop
 bind index gg first-entry
 bind index G last-entry
-bind pager gg top
-bind pager G bottom
 bind index,pager R group-reply
 bind index V tag-entry
 bind index,pager D delete-thread
@@ -12,13 +10,9 @@ bind index,pager \Cu half-up
 bind index,pager \Cf next-page
 bind index,pager \Cb previous-page
 macro index,pager \Cr "<imap-fetch-mail><enter-command>color normal default default<enter><enter-command>echo 'Checked for new mail'<enter>"
-bind pager j next-line
-bind pager k previous-line
-bind pager <up> previous-line
-bind pager <down> next-line
 macro index gi "<change-folder>=INBOX<enter>" "go to inbox"
-macro index ga "<change-folder>=[Gmail]/All Mail<enter>" "go to all mail"
-macro index gs "<change-folder>=[Gmail]/Sent Mail<enter>" "go to sent mail"
+macro index ga "<change-folder>=[Gmail]/All<quote-char> Mail<enter>" "go to all mail"
+macro index gs "<change-folder>=[Gmail]/Sent<quote-char> Mail<enter>" "go to sent mail"
 macro index gd "<change-folder>=[Gmail]/Drafts<enter>" "go to drafts"
 uncolor *
 color index bold default default ~U
@@ -29,9 +23,7 @@ color index color1 default "~((~f notifications@linear\\.app ~s unread) | ~f 'ed
 color index color1 default "~(~f notifications@linear\\.app ~s alerts)"
 color index color1 default "~(~f gemini ~s notes:)"
 color index color8 default ~D
-color index_number color8 default
 color index_date color8 default
-color index_size color8 default
 color index_author color4 default
 color index_flags color13 default
 color index_subject color2 default "~s '^\\[(PATCH|RFC)'"
@@ -55,16 +47,18 @@ color body color1 default "^(> ?)*-([^ -].*|  .*| \\*.*)?$"
 set use_threads = threads
 set sort = reverse-last-date
 set sort_aux = date
-set index_format = "%4C %Z %[%b %d %H:%M] %-15.15L (%<l?%4l&%4c>) %s"
+set index_format = "%zs %5<[d?%[%-H:%M]&%[%d/%m]> %-10.10L %s"
+set narrow_tree
 set beep_new
 set askcc
 set timeout = 60
-set pager_index_lines = 10
-set pager_stop = no
-set pager_context = 3
+set pager = "vim -R"
+set prompt_after = no
 set message_cache_dir = ~/.cache/neomutt/messages
 set header_cache = ~/.cache/neomutt/headers
+set imap_condstore
 set alias_file = ~/.config/neomutt/aliases
+folder-hook 'All Mail' 'push "<limit>!~f gemini (~(=/ \"in:inbox\") | ~(~P | ~p))<enter>"'
 auto_view text/html
 alternative_order text/plain text/html
 source "[ ! -f ~/.config/neomutt/secrets.gpg ] || gpg -dq ~/.config/neomutt/secrets.gpg |"
