@@ -1,13 +1,11 @@
-#!/bin/bash
+#!/usr/bin/env bash
 
 cd /tmp || exit 2
 
 PACKAGE_KEEP="
-com.google.android.gms
-com.google.android.gsf
-com.google.android.carrier
 android.auto_generated_rro__
 com.android.DeviceAsWebcam
+com.android.apps.tag
 com.android.bips
 com.android.calculator2
 com.android.cameraextensions
@@ -18,6 +16,8 @@ com.android.companiondevicemanager.auto_generated_characteristics_rro
 com.android.credentialmanager
 com.android.deskclock
 com.android.emergency
+com.android.managedprovisioning
+com.android.mms.service
 com.android.musicfx
 com.android.networkstack.overlay
 com.android.nfc.auto_generated_rro_product__
@@ -38,8 +38,11 @@ com.android.settings.identitychecksettingsoverlay
 com.android.settings.overlay.*
 com.android.smspush
 com.android.stk
+com.android.stk2
 com.android.storagemanager
 com.android.wallpaper
+com.android.wallpaper.livepicker
+com.android.wallpapercropper
 com.android.wifi.resources.overlay.*
 com.google.android.GoogleCamera
 com.google.android.apps.camera.*
@@ -49,6 +52,8 @@ com.google.android.apps.wellbeing
 com.google.android.apps.work.*
 com.google.android.bluetooth
 com.google.android.captiveportallogin
+com.google.android.carrier
+com.google.android.cellbroadcastreceiver
 com.google.android.cellbroadcastservice
 com.google.android.connectivity.resources
 com.google.android.connectivity.resources.*
@@ -57,8 +62,11 @@ com.google.android.documentsui.*
 com.google.android.euicc
 com.google.android.euiccoverlay
 com.google.android.ext.*
+com.google.android.gms
 com.google.android.grilservice
+com.google.android.gsf
 com.google.android.haptics.overlay.*
+com.google.android.healthconnect.controller
 com.google.android.iwlan
 com.google.android.microdroid.empty_payload
 com.google.android.modulemetadata
@@ -75,6 +83,7 @@ com.google.android.pixelnfc
 com.google.android.providers.media.module
 com.google.android.repairmode
 com.google.android.rkpdapp
+com.google.android.safetycenter.resources
 com.google.android.sdksandbox
 com.google.android.settings.intelligence
 com.google.android.settings.overlay.*
@@ -98,14 +107,65 @@ com.motorola.camera3.*
 com.motorola.launcherconfig
 com.motorola.mobiledesktop.core
 com.motorola.nfc
+com.qualcomm.location
+com.sec.location.nfwlocationprivacy
+com.sec.location.nsflp2
 com.whatsapp
 org.simalliance.openmobileapi.*
+com.qti.snapdragon.qdcm_ff
+com.samsung.SMT
+com.samsung.SMT.lang_en_us_l03
+com.samsung.SMT.lang_ko_kr_r00
+com.samsung.advp.imssettings
+com.samsung.android.app.aodservice
+com.samsung.android.app.dressroom
+com.samsung.android.app.earphonetypec
+com.samsung.android.app.smartcapture
+com.samsung.android.app.telephonyui.esimclient
+com.samsung.android.appseparation
+com.samsung.android.bbc.bbcagent
+com.samsung.android.biometrics.app.setting
+com.samsung.android.bluelightfilter
+com.samsung.android.camerasdkservice
+com.samsung.android.cameraxservice
+com.samsung.android.container
+com.samsung.android.dynamiclock
+com.samsung.android.emergency
+com.samsung.android.forest
+com.samsung.android.incallui
+com.samsung.android.kgclient
+com.samsung.android.knox.attestation
+com.samsung.android.knox.containercore
+com.samsung.android.knox.er
+com.samsung.android.knox.kpecore
+com.samsung.android.knox.pushmanager
+com.samsung.android.lool
+com.samsung.android.mdm
+com.samsung.android.provider.filterprovider
+com.samsung.android.svcagent
+com.samsung.android.themecenter
+com.samsung.android.vexfwk.service
+com.samsung.android.video
+com.samsung.android.wallpaper.live
+com.samsung.android.wallpaper.res
+com.samsung.cmh
+com.samsung.klmsagent
+com.sec.android.UsimRegistrationKOR
+com.sec.android.app.camera
+com.sec.android.app.launcher
+com.sec.android.app.popupcalculator
+com.sec.android.app.soundalive
+com.sec.android.easyonehand
+com.sec.android.gallery3d
+com.sec.android.provider.badge
+com.sec.android.sdhms
+com.sec.enterprise.knox.cloudmdm.smdms
+com.sec.sve
+com.wsomacp
+vendor.qti.data.txpwradmin
 "
 
 DEGOOGLE="
-com.google.android.configupdater
-com.google.android.gms
-com.google.android.gsf
 android.autoinstalls.config.google.nexus
 com.android.appsearch.aiseal.config
 com.android.bookmarkprovider
@@ -230,6 +290,7 @@ com.google.android.carrierlocation
 com.google.android.carriersetup
 com.google.android.cellbroadcastreceiver
 com.google.android.compos.payload
+com.google.android.configupdater
 com.google.android.contactkeys
 com.google.android.contacts
 com.google.android.deskclock
@@ -312,79 +373,202 @@ com.verizon.services
 com.vzw.apnlib
 "
 
+DESAMSUNG="
+com.kt.serviceagent
+com.osp.app.signin
+com.samsung.android.aicore
+com.samsung.android.app.find
+com.samsung.android.app.readingglass
+com.samsung.android.bixby.ondevice.enus
+com.samsung.android.bixby.ondevice.kokr
+com.samsung.android.callassistant
+com.samsung.android.digitallegacy
+com.samsung.android.drivingplus
+com.samsung.android.fmm
+com.samsung.android.gru
+com.samsung.android.hwresourceshare
+com.samsung.android.intellivoiceservice
+com.samsung.android.knox.analytics.uploader
+com.samsung.android.liveeffectservice
+com.samsung.android.mcf.autohotspot
+com.samsung.android.nmt.apps.t2t.languagepack.enko
+com.samsung.android.offline.languagemodel
+com.samsung.android.service.aircommand
+com.samsung.android.service.airviewdictionary
+com.samsung.android.setting.multisound
+com.samsung.android.ssco
+com.samsung.android.svcagent
+com.samsung.android.vision.model
+com.samsung.android.visual.cloudcore
+com.samsung.android.warrantycare
+com.samsung.desktopsystemui
+com.samsung.hidden.OPENMarket
+com.samsung.mediasearch
+com.samsung.mfcontents
+com.samsung.sree
+com.sec.android.app.desktoplauncher
+com.sec.android.app.samsungapps
+com.sec.android.desktopmode.uiservice
+com.sec.mhs.smarttethering
+com.sec.penup
+"
+
 PACKAGE_KEEP_WORK="
 com.android.chrome
 com.google.android.apps.maps
 com.google.android.inputmethod.latin
+com.samsung.android.honeyboard
 com.google.android.configupdater
 "
 
-printf '%s\n' "$PACKAGE_KEEP" |
-	sed -e '/^[[:space:]]*$/d' \
-		-e 's/\./\\./g' \
+lines()
+{
+	sed      -e 's/#.*//' -e 's/[[:space:]]//g' -e '/^$/d'
+}
+
+# keep list -> anchored regexes ("a.b.*" also matches "a.b.anything")
+printf '%s\n' "$PACKAGE_KEEP" | lines |
+	sed -e 's/\./\\./g' \
 		-e 's/\\\.\*$/\\..*/' \
 		-e 's/^/^/' \
 		-e 's/$/$/' > /tmp/keep_list
 
-# Get recommended and advanced list from UAD, ensure degogole, and sort
-wget -qnvc 'https://github.com/Universal-Debloater-Alliance/universal-android-debloater-next-generation/raw/refs/heads/main/resources/assets/uad_lists.json'
-
-PACKAGE_REMOVE="$(cat uad_lists.json | jq -r 'to_entries[] | select(.value.removal == "Recommended" or .value.removal == "Advanced") | .key' | sort -u)"
-PACKAGE_REMOVE="$PACKAGE_REMOVE $DEGOOGLE"
-PACKAGE_REMOVE="$(echo "$PACKAGE_REMOVE" | sort -u)"
-echo "$PACKAGE_REMOVE" > /tmp/remove_list
-
-PACKAGE_REMOVE="$(grep -Evf /tmp/keep_list /tmp/remove_list)"
-
 user=0
-[ -n "$1" ] && user=$1
+[ -n "${1:-}" ] && user=$1
 
-if [ "$1" = "all" ]; then
-	users="$(adb shell pm list users | cut -d':' -f1 | cut -d'{' -f2 | tail -n+2)"
+if [ "$user" = "all" ]; then
+	users="$(adb shell pm list users | tr -d '\r' | cut -d':' -f1 | cut -d'{' -f2 | tail -n+2)"
 	for i in $users; do
-		sh "${0}" "$i"
+		bash "${0}" "$i"
 	done
 	exit
 fi
 
-if [ "$user" -ne 0 ]; then
-	echo "$PACKAGE_REMOVE" | sort -u > /tmp/remove_list
-	echo "$PACKAGE_KEEP_WORK" | sort -u > /tmp/keep_work_list
-	for pkg in $PACKAGE_KEEP_WORK; do
-		adb shell pm install-existing --user 10 "$pkg" > /dev/null 2>&1
-	done
-	PACKAGE_REMOVE="$(comm -23 /tmp/remove_list /tmp/keep_work_list)"
+adb get-state > /dev/null 2>&1 || {
+	echo                                "No device / adb not authorised"
+	exit                                                                       1
+}
+USERS="$(adb shell pm list users | tr -d '\r')"
+if ! grep -q "{$user:" <<< "$USERS"; then
+	echo "User $user does not exist on this device. Users:"
+	printf '%s\n' "$USERS" | tail -n+2
+	exit 1
 fi
 
-echo "########### Removing unwanted packages for user $user ..."
-PACKAGE_LIST="$(adb shell pm list packages -e --user "${user}")"
-for package in $PACKAGE_REMOVE; do
-	if echo "$PACKAGE_LIST" | grep -Eq ":${package}\.|:${package}$"; then
-		subpkges="$(echo "$PACKAGE_LIST" | grep ":${package}" | cut -d':' -f2-)"
-		for subpkg in $subpkges; do
-			echo "$subpkg selected from $package"
-		done
-	fi
-done
-printf "%s" "########### Do you want to proceed? [y/N] "
-read -r response
-response="${response:-"N"}"
-if [ "$response" = "Y" ] || [ "$response" = "y" ]; then
-	printf "%s" "########### Do you want to uninstall or disable? [u/D] "
-	read -r response_uninstall
-	response_uninstall="${response_uninstall:-"D"}"
+# UAD Recommended + Advanced, plus DEGOOGLE and DESAMSUNG, minus keep list
+wget -q -O uad_lists.json 'https://github.com/Universal-Debloater-Alliance/universal-android-debloater-next-generation/raw/refs/heads/main/resources/assets/uad_lists.json' ||
+	{
+		echo "Could not download the UAD list"
+		exit                                         1
+	}
+PACKAGE_REMOVE="$( {
+	jq -r 'to_entries[] | select(.value.removal == "Recommended" or .value.removal == "Advanced") | .key' uad_lists.json
+	printf '%s\n' "$DEGOOGLE" "$DESAMSUNG"
+} | lines | sort -u | grep -Evf /tmp/keep_list)"
+[ -z "$PACKAGE_REMOVE" ] && {
+	echo                          "Empty removal list, aborting"
+	exit                                                               1
+}
 
-	for package in $PACKAGE_REMOVE; do
-		if echo "$PACKAGE_LIST" | grep -Eq ":${package}\.|:${package}$"; then
-			subpkges="$(echo "$PACKAGE_LIST" | grep ":${package}" | cut -d':' -f2-)"
-			for subpkg in $subpkges; do
-				echo "disabling $subpkg for user $user"
-				adb shell pm disable-user --user "$user" "${subpkg}" 2> /dev/null || echo "FAILED $subpkg"
-				if [ "$response_uninstall" = "u" ] || [ "$response_uninstall" = "U" ]; then
-					echo "uninstalling $package for user $user"
-					adb shell pm uninstall --user "$user" "${package}"
-				fi
-			done
+if [ "$user" -ne 0 ]; then
+	printf '%s\n' "$PACKAGE_KEEP_WORK" | lines | sort -u > /tmp/keep_work_list
+	for pkg in $(cat /tmp/keep_work_list); do
+		if adb shell pm list packages --user "$user" "$pkg" | tr -d '\r' | grep -qx "package:$pkg"; then
+			echo "work app present: $pkg"
+		elif adb shell pm install-existing --user "$user" "$pkg" 2>&1 | grep -q 'installed for user'; then
+			echo "work app added: $pkg"
+		else
+			echo "work app not available on this device: $pkg"
 		fi
 	done
+	PACKAGE_REMOVE="$(printf '%s\n' "$PACKAGE_REMOVE" | /usr/bin/comm -23 - /tmp/keep_work_list)"
 fi
+
+pm_list()
+{
+	adb        shell pm list packages "$@" --user "$user" | tr -d '\r' | cut -d':' -f2-
+}
+ENABLED="$(pm_list -e)"
+[ -z "$ENABLED" ] && {
+	echo                   "No device / adb not authorised"
+	exit                                                          1
+}
+
+# Never disable the app currently set as default phone, SMS, home or keyboard
+PROTECT="$(for r in DIALER SMS HOME; do
+	adb shell cmd role get-role-holders --user "$user" "android.app.role.$r" 2> /dev/null
+done | tr -d '\r')"
+ime="$(adb shell settings --user "$user" get secure default_input_method 2> /dev/null | tr -d '\r')"
+PROTECT="$PROTECT"$'\n'"${ime%%/*}"
+
+# Packages to disable: each entry and its sub-packages (entry + "."),
+# with the keep list applied to sub-packages too
+SELECTED=""
+for package in $PACKAGE_REMOVE; do
+	re="${package//./\\.}"
+	for subpkg in $(printf '%s\n' "$ENABLED" | grep -E "^${re}(\.|$)" | grep -Evf /tmp/keep_list); do
+		if printf '%s\n' "$PROTECT" | grep -qx "$subpkg"; then
+			echo "skipping $subpkg (current default app)"
+			continue
+		fi
+		SELECTED="$SELECTED$subpkg"$'\n'
+	done
+done
+SELECTED="$(printf '%s' "$SELECTED" | sort -u)"
+
+# Kept packages to bring back. Main user: disabled or uninstalled ones.
+# Other users (work profile): only disabled ones - a profile is meant to
+# contain few system apps, so uninstalled ones are not added.
+if [ "$user" -eq 0 ]; then
+	RESTORE="$({
+		/usr/bin/comm -23 <(pm_list -u | sort) <(pm_list | sort)
+		pm_list -d
+	} | lines | grep -Ef /tmp/keep_list | sort -u)"
+else
+	RESTORE="$(pm_list -d | lines | {
+		grep                              -Ef /tmp/keep_list -e "^($(paste -sd'|' /tmp/keep_work_list | sed 's/\./\\./g'))\$" || true
+	}                                                                                                                                 | sort -u)"
+fi
+
+echo "########### User $user"
+[ -n "$RESTORE" ] && printf '%s\n' "$RESTORE" | sed 's/^/re-enable (in keep list): /'
+[ -n "$SELECTED" ] && printf '%s\n' "$SELECTED" | sed 's/^/remove: /'
+if [ -z "$RESTORE$SELECTED" ]; then
+	echo "Nothing to do: $(grep -c . <<< "$ENABLED") packages enabled for user $user, none on the removal list, no kept package disabled."
+	exit 0
+fi
+
+printf "%s" "########### Do you want to proceed? [y/N] "
+read -r response
+[[ ${response:-N} =~ ^[Yy]$   ]] || exit 0
+
+for pkg in $RESTORE; do
+	adb shell pm install-existing --user "$user" "$pkg" > /dev/null 2>&1
+	adb shell pm enable --user "$user" "$pkg" > /dev/null 2>&1 && echo "re-enabled $pkg" || echo "FAILED re-enabling $pkg"
+done
+
+[ -z "$SELECTED" ] && exit 0
+printf "%s" "########### Do you want to uninstall or disable? [u/D] "
+read -r response_uninstall
+for pkg in $SELECTED; do
+	if [[ ${response_uninstall:-D} =~ ^[Uu]$ ]]; then
+		out="$(adb shell pm uninstall -k --user "$user" "$pkg" 2>&1 | tr -d '\r')"
+		case "$out" in *Success*) echo "uninstalled $pkg" ;; *) echo "FAILED $pkg: $out" ;; esac
+		continue
+	fi
+	out="$(adb shell pm disable-user --user "$user" "$pkg" 2>&1 | tr -d '\r')"
+	case "$out" in
+		*"new state: disabled"*) echo "disabled $pkg" ;;
+		*)
+			# Samsung protects some packages from disabling; removing them for
+			# this user still works and stays reversible (pm install-existing)
+			out2="$(adb shell pm uninstall -k --user "$user" "$pkg" 2>&1 | tr -d '\r')"
+			case "$out2" in
+				*Success*) echo "uninstalled $pkg for user $user (disable was refused)" ;;
+				*) echo "FAILED $pkg: $out / $out2" ;;
+			esac
+			;;
+	esac
+done
+
+adb shell ime disable com.samsung.android.honeyboard/.service.HoneyBoardService
