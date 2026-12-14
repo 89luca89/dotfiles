@@ -1,0 +1,231 @@
+#!/usr/bin/env bash
+set -euo pipefail
+
+APPS="
+org.fdroid.fdroid
+com.aurora.store
+com.best.deskclock
+com.brave.browser
+com.github.catfriend1.syncthingfork
+com.gitlab.mudlej.MjPdfReader
+com.kunzisoft.keepass.libre
+com.nvllz.stepsy
+com.oasisfeng.island.fdroid
+com.pilcrowmd
+com.prof18.feedflow
+com.tailscale.ipn
+com.termux
+fr.gaulupeau.apps.InThePoche
+helium314.keyboard
+InfinityLoop1309.NewPipeEnhanced
+net.thunderbird.android
+org.fossify.calendar
+org.fossify.contacts
+org.fossify.filemanager
+org.fossify.gallery
+org.fossify.messages
+org.fossify.phone
+org.fossify.voicerecorder
+org.videolan.vlc
+"
+
+REPOS="
+https://f-droid.org/repo|43238D512C1E5EB2D6569F4A3AFBF5523418B82E0A3ED1552770ABB9A9C9CCAB
+https://apt.izzysoft.de/fdroid/repo|3BF0D6ABFEAE2F401707B6D966BE743BF0EEE49C2561B9BA39073711F628937A
+https://archive.newpipe.net/fdroid/repo|E2402C78F9B97C6C89E97DB914A2751FDA1D02FE2039CC0897A462BDB57E7501
+https://guardianproject.info/fdroid/repo|B7C2EEFD8DAC7806AF67DFCD92EB18126BC08312A7F2D6F3862E46013C7A6135
+https://brave-browser-apk-release.s3.brave.com/fdroid/repo|
+"
+
+U="${1:-0}"
+CACHE="${XDG_CACHE_HOME:-$HOME/.cache}/fdroid-install"
+PINS="${XDG_CONFIG_HOME:-$HOME/.config}/fdroid-install/pins"
+mkdir -p "$CACHE/apk" "$(dirname "$PINS")"
+touch "$PINS"
+
+die() { echo "ERROR: $*" >&2; exit 1; }
+for t in adb curl jq unzip openssl; do
+	command -v "$t" > /dev/null || die "$t is not installed"
+done
+sha256() { openssl dgst -sha256 -r "$1" | cut -d' ' -f1; }
+b64sha256() { openssl dgst -sha256 -binary "$1" | openssl base64 -A; }
+lines() { sed -e 's/#.*//' -e 's/[[:space:]]//g' -e '/^$/d'; }
+
+# ------------------------------------------------------------- indexes ----
+
+# mf_value <manifest file> <section ("" = main)> <key>   (JAR manifest format)
+mf_value() {
+	awk -v sec="$2" -v key="$3" '
+		function take(l,   i) {
+			if (l == "") { name = ""; return }
+			if (l ~ /^Name: /) { name = substr(l, 7); return }
+			i = index(l, ": ")
+			if (i && name == sec && substr(l, 1, i - 1) == key) print substr(l, i + 2)
+		}
+		{ sub(/\r$/, "") }
+		/^ / { line = line substr($0, 2); next }   # continuation line
+		{ take(line); line = $0 }
+		END { take(line) }' "$1"
+}
+
+verify_jar() {
+	local jar="$1" payload="$2" out="$3" url="$4" want="$5" d names sig sf got pinned v
+	local what="$(basename "$jar") from $url"
+	d="$(mktemp -d)"
+	names="$(unzip -Z1 "$jar")" || die "unreadable $what"
+	[ -z "$(sort <<< "$names" | uniq -d)" ] || die "duplicate entries in $what"
+	sig="$(grep -E '^META-INF/[^/]+\.(RSA|DSA|EC)$' <<< "$names" || true)"
+	[ "$(grep -c . <<< "$sig")" -eq 1 ] || die "expected exactly one signature in $what"
+	sf="${sig%.*}.SF"
+	while read -r n; do
+		case "$n" in "$payload"|META-INF/MANIFEST.MF|"$sf"|"$sig") ;; *) die "unexpected entry '$n' in $what" ;; esac
+	done <<< "$names"
+	unzip -p "$jar" "$payload" > "$d/payload"
+	unzip -p "$jar" META-INF/MANIFEST.MF > "$d/mf"
+	unzip -p "$jar" "$sf" > "$d/sf"
+	unzip -p "$jar" "$sig" > "$d/sig"
+
+	# 1. signature over .SF (self-signed key: trust comes from the fingerprint)
+	openssl cms -verify -binary -inform DER -in "$d/sig" -content "$d/sf" -noverify -out /dev/null 2> /dev/null \
+		|| openssl smime -verify -binary -inform DER -in "$d/sig" -content "$d/sf" -noverify -out /dev/null 2> /dev/null \
+		|| die "bad signature in $what"
+	openssl pkcs7 -inform DER -in "$d/sig" -print_certs -out "$d/cert.pem" 2> /dev/null || die "no certificate in $what"
+	[ "$(grep -c 'BEGIN CERTIFICATE' "$d/cert.pem")" -eq 1 ] || die "expected exactly one certificate in $what"
+	# 2. .SF -> MANIFEST.MF, 3. MANIFEST.MF -> payload
+	v="$(mf_value "$d/sf" "" SHA-256-Digest-Manifest)"
+	[ -n "$v" ] && [ "$(b64sha256 "$d/mf")" = "$v" ] || die "manifest hash mismatch in $what"
+	v="$(mf_value "$d/mf" "$payload" SHA-256-Digest)"
+	[ -n "$v" ] && [ "$(b64sha256 "$d/payload")" = "$v" ] || die "$payload hash mismatch in $what"
+
+	got="$(openssl x509 -in "$d/cert.pem" -outform DER | openssl dgst -sha256 -r | cut -d' ' -f1 | tr 'a-f' 'A-F')"
+	if [ -z "$want" ]; then
+		pinned="$(awk -v u="$url" '$1 == u {print $2}' "$PINS")"
+		if [ -z "$pinned" ]; then
+			echo "$url publishes no fingerprint. Its index is signed with:" >&2
+			echo "   $got" >&2
+			printf "Trust this key from now on? [y/N] " >&2
+			read -r ok < /dev/tty
+			[[ "$ok" =~ ^[Yy]$ ]] || die "repo $url not trusted"
+			echo "$url $got" >> "$PINS"
+			pinned="$got"
+		fi
+		want="$pinned"
+	fi
+	[ "$got" = "$want" ] || die "fingerprint mismatch for $url: got $got, expected $want"
+	mv "$d/payload" "$out"
+	rm -rf "$d"
+	echo "$got"
+}
+
+# Normalised per repo: { "pkg": [ {vc, file, sha256, abis, minsdk}, ... ] }
+NORM_V2='.packages | with_entries(.value = [ .value.versions // {} | to_entries[] | .value
+	| select((.releaseChannels // []) | length == 0)
+	| { vc: .manifest.versionCode, file: .file.name, sha256: .file.sha256,
+	    abis: (.manifest.nativecode // []), minsdk: (.manifest.usesSdk.minSdkVersion // 1) } ])'
+NORM_V1='.packages | with_entries(.value = [ .value[]
+	| { vc: .versionCode, file: ("/" + .apkName), sha256: .hash,
+	    abis: (.nativecode // []), minsdk: ((.minSdkVersion // "1") | tonumber) } ])'
+
+# fetch_index <n> <url> <fingerprint>  ->  $CACHE/repoN/apps.json and fingerprint file
+fetch_index() {
+	local d="$CACHE/repo$1" url="$2" fp="$3" name sum
+	mkdir -p "$d"
+	echo "Fetching index: $url" >&2
+	if curl -fsSL -o "$d/entry.jar" "$url/entry.jar"; then
+		verify_jar "$d/entry.jar" entry.json "$d/entry.json" "$url" "$fp" > "$d/fingerprint"
+		name="$(jq -r '.index.name' "$d/entry.json")"
+		sum="$(jq -r '.index.sha256' "$d/entry.json")"
+		curl -fsSL -o "$d/index-v2.json" "$url$name" || die "cannot download $url$name"
+		[ "$(sha256 "$d/index-v2.json")" = "$sum" ] || die "index-v2.json hash mismatch for $url"
+		jq "$NORM_V2" "$d/index-v2.json" > "$d/apps.json"
+	else
+		curl -fsSL -o "$d/index-v1.jar" "$url/index-v1.jar" || die "no index found at $url"
+		verify_jar "$d/index-v1.jar" index-v1.json "$d/index-v1.json" "$url" "$fp" > "$d/fingerprint"
+		jq "$NORM_V1" "$d/index-v1.json" > "$d/apps.json"
+	fi
+}
+
+mapfile -t REPO_LIST < <(printf '%s\n' "$REPOS" | lines)
+for i in "${!REPO_LIST[@]}"; do
+	fetch_index "$i" "${REPO_LIST[$i]%%|*}" "${REPO_LIST[$i]#*|}"
+done
+
+# -------------------------------------------------------------- device ----
+
+adb get-state > /dev/null 2>&1 || die "no device / adb not authorised"
+SDK="$(adb shell getprop ro.build.version.sdk | tr -d '\r')"
+ABIS="$(adb shell getprop ro.product.cpu.abilist | tr -d '\r')"
+ABIS_JSON="$(jq -cn --arg a "$ABIS" '$a | split(",")')"
+echo "Device: SDK $SDK, ABIs $ABIS, user $U"
+
+installed_vc() {
+	adb shell pm list packages --show-versioncode --user "$U" "$1" | tr -d '\r' \
+		| awk -v p="package:$1" '$1 == p {sub("versionCode:", "", $2); print $2}'
+}
+
+# ------------------------------------------------------------- install ----
+
+FAILED=""
+for pkg in $(printf '%s\n' "$APPS" | lines); do
+	best="" repo=""
+	for i in "${!REPO_LIST[@]}"; do
+		best="$(jq -c --arg p "$pkg" --argjson sdk "$SDK" --argjson abis "$ABIS_JSON" '
+			(.[$p] // []) | map(select(.minsdk <= $sdk and
+				((.abis | length) == 0 or any(.abis[]; . as $x | $abis | index($x)))))
+			| max_by(.vc) // empty' "$CACHE/repo$i/apps.json")"
+		[ -n "$best" ] && { repo="${REPO_LIST[$i]%%|*}"; break; }
+	done
+	if [ -z "$best" ]; then
+		echo "!! $pkg: not found in any repo (or no build for this device)"
+		FAILED="$FAILED $pkg"; continue
+	fi
+
+	vc="$(jq -r .vc <<< "$best")"
+	have="$(installed_vc "$pkg")"
+	if [ -n "$have" ] && [ "$have" -ge "$vc" ]; then
+		echo "ok $pkg: up to date ($have)"; continue
+	fi
+
+	file="$(jq -r .file <<< "$best")"
+	want="$(jq -r .sha256 <<< "$best")"
+	apk="$CACHE/apk/$(basename "$file")"
+	if [ ! -f "$apk" ] || [ "$(sha256 "$apk")" != "$want" ]; then
+		echo "-> $pkg: downloading $vc from $repo"
+		curl -fSL --progress-bar -o "$apk" "$repo$file" || { echo "!! $pkg: download failed"; FAILED="$FAILED $pkg"; continue; }
+	fi
+	if [ "$(sha256 "$apk")" != "$want" ]; then
+		rm -f "$apk"
+		echo "!! $pkg: SHA-256 mismatch, not installing"; FAILED="$FAILED $pkg"; continue
+	fi
+	echo "-> $pkg: installing ${have:+(update from $have) }"
+	if out="$(adb install --user "$U" -r "$apk" 2>&1)" && grep -q Success <<< "$out"; then
+		echo "ok $pkg: installed $vc"
+	else
+		echo "!! $pkg: install failed: $(tail -n1 <<< "$out")"
+		FAILED="$FAILED $pkg"
+	fi
+done
+
+# ----------------------------------------------------- repos in F-Droid ----
+
+if [ -n "$(installed_vc org.fdroid.fdroid)" ]; then
+	echo
+	echo "Adding the repos to F-Droid. Unlock the phone; for each repo F-Droid opens"
+	echo "an 'Add repository' screen: confirm it there, then press Enter here (s = skip)."
+	for i in "${!REPO_LIST[@]}"; do
+		url="${REPO_LIST[$i]%%|*}"
+		[ "$url" = "https://f-droid.org/repo" ] && continue
+		link="fdroidrepos://${url#https://}?fingerprint=$(cat "$CACHE/repo$i/fingerprint")"
+		printf "%s  [Enter/s] " "$url"
+		read -r ans < /dev/tty
+		[ "$ans" = s ] && continue
+		adb shell "am start -a android.intent.action.VIEW -d '$link' org.fdroid.fdroid" > /dev/null
+	done
+fi
+
+echo
+if [ -n "$FAILED" ]; then
+	echo "Finished with problems:$FAILED"
+	exit 1
+fi
+echo "All apps installed and up to date."
