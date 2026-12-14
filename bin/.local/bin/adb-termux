@@ -1,0 +1,27 @@
+#!/data/data/com.termux/files/usr/bin/bash
+
+get_serial() {
+  adb devices | awk 'NR>1 && $2=="device" {print $1; exit}'
+}
+
+serial=$(get_serial)
+
+if [ -z "$serial" ]; then
+  echo "Scanning..."
+  for port in $(nmap -sT -T5 -p 32768-60999 --open -oG - 127.0.0.1 \
+                | grep -oE '[0-9]+/open' | cut -d/ -f1); do
+    timeout 5 adb connect "localhost:$port" >/dev/null 2>&1
+    serial=$(get_serial)
+    [ -n "$serial" ] && break
+    adb disconnect "localhost:$port" >/dev/null 2>&1
+  done
+fi
+
+if [ -z "$serial" ]; then
+  read -rp "Port: " port
+  adb connect "localhost:$port" >/dev/null 2>&1
+  serial=$(get_serial)
+  [ -z "$serial" ] && { echo "Connection failed"; exit 1; }
+fi
+
+echo "Connected: $serial"

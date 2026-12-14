@@ -7,6 +7,8 @@ if ! command -v mosh > /dev/null; then
 	pkg install -y mosh openssh
 fi
 
+PREFIX="$HOME/.local/"
+
 mkdir -p "$HOME/.termux/colors" "$HOME/.ssh" "$PREFIX/bin"
 
 ln -sfn "$repo/termux/.termux/colors/dark.properties"   "$HOME/.termux/colors/dark.properties"
@@ -20,3 +22,4 @@ ln -sfn "$repo/home/.aliases"                       "$HOME/.aliases"
 ln -sfn "$repo/home/.tmux.conf"                     "$HOME/.tmux.conf"
 ln -sfn "$repo/vim/.vimrc"                          "$HOME/.vimrc"
 ln -sfn "$repo/termux/bin/connect"                  "$PREFIX/bin/connect"
+ln -sfn "$repo/bin/.local/bin/"*                    "$PREFIX/bin/"
