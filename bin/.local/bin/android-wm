@@ -2,6 +2,23 @@
 
 COVER_DPI=420
 MAIN_DPI=350
+STAMP=~/.fold-density-last
+
+now=$(date +%s)
+if [ "$1" != "-f" ]; then
+  last=$(cat "$STAMP" 2>/dev/null || echo 0)
+  up=$(uptime | awk '{
+    sub(/.*up +/, ""); sub(/, *[0-9]+ users?.*/, ""); sub(/, *load average.*/, "")
+    s = 0; n = split($0, p, /, */)
+    for (i = 1; i <= n; i++) {
+      if (p[i] ~ /day/) s += p[i] * 86400
+      else if (p[i] ~ /:/) { split(p[i], t, ":"); s += t[1] * 3600 + t[2] * 60 }
+      else if (p[i] ~ /hour/) s += p[i] * 3600
+      else if (p[i] ~ /min/) s += p[i] * 60
+    }
+    print s }')
+  [ $((now - last)) -le "$up" ] && exit 0
+fi
 
 get_serial() {
   adb devices | awk 'NR>1 && $2=="device" {print $1; exit}'
@@ -45,4 +62,5 @@ fi
 
 adb -s "$serial" shell wm density "$COVER_DPI" -d "$cover" &&
 adb -s "$serial" shell wm density "$MAIN_DPI" -d "$main" &&
+echo "$now" > "$STAMP" &&
 echo "Cover $COVER_DPI, main $MAIN_DPI"
