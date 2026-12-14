@@ -17,11 +17,9 @@ macro index gd "<change-folder>=[Gmail]/Drafts<enter>" "go to drafts"
 uncolor *
 color index bold default default ~U
 color index color13 default ~F
-color index color1 default "~((~f notifications@github.com ~B merged ~B 'into main') | (~B closed ~B 'as completed') | (~f notifications@github.com ~B 'closed #') | (~f notifications@github.com ~B 'approved this pull request'))"
-color index color1 default "~(~C xen-devel@lists\\.xenproject\\.org !~C luca@edera\\.dev)"
+color index color1 default "~(~f notifications@github.com ((~B merged ~B 'into main') | (~B closed ~B 'as completed') | ~B 'closed #' | ~B 'approved this pull request'))"
 color index color1 default "~((~f notifications@linear\\.app ~s unread) | ~f 'edera-rebase-app\\[bot\\]|dependabot\\[bot\\]')"
 color index color1 default "~(~f notifications@linear\\.app ~s alerts)"
-color index color1 default "~(~f gemini ~s notes:)"
 color index color8 default ~D
 color index_date color8 default
 color index_author color4 default
@@ -49,15 +47,18 @@ set sort = reverse-last-date
 set sort_aux = date
 set index_format = "%zs %5<[d?%[%-H:%M]&%[%d/%m]> %-10.10L %s"
 set narrow_tree
-set beep_new
+unset hide_thread_subject
+set new_mail_command = "[ -z '%P' ] || printf '\\\\a' > /dev/tty"
+unset mark_old
 set askcc
 set timeout = 60
-set pager = "vim -R"
 set prompt_after = no
 set message_cache_dir = ~/.cache/neomutt/messages
 set header_cache = ~/.cache/neomutt/headers
 set imap_condstore
+set imap_authenticators = "plain"
 set alias_file = ~/.config/neomutt/aliases
+folder-hook . 'push <first-entry>'
 folder-hook 'All Mail' 'push "<limit>!~f gemini (~(=/ \"in:inbox\") | ~(~P | ~p))<enter>"'
 auto_view text/html
 alternative_order text/plain text/html
