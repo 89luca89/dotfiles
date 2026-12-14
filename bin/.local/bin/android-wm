@@ -1,0 +1,48 @@
+#!/data/data/com.termux/files/usr/bin/bash
+
+COVER_DPI=420
+MAIN_DPI=350
+
+get_serial() {
+  adb devices | awk 'NR>1 && $2=="device" {print $1; exit}'
+}
+
+serial=$(get_serial)
+
+if [ -z "$serial" ]; then
+  echo "Scanning..."
+  for port in $(nmap -sT -T5 -p 32768-60999 --open -oG - 127.0.0.1 \
+                | grep -oE '[0-9]+/open' | cut -d/ -f1); do
+    timeout 5 adb connect "localhost:$port" >/dev/null 2>&1
+    serial=$(get_serial)
+    [ -n "$serial" ] && break
+    adb disconnect "localhost:$port" >/dev/null 2>&1
+  done
+fi
+
+if [ -z "$serial" ]; then
+  read -rp "Port: " port
+  adb connect "localhost:$port" >/dev/null 2>&1
+  serial=$(get_serial)
+  [ -z "$serial" ] && { echo "Connection failed"; exit 1; }
+fi
+
+area() {
+  adb -s "$serial" shell wm size -d "$1" 2>/dev/null \
+    | tr -d '\r' \
+    | awk -F'[ x]' '/Physical size/ {print $3 * $4}'
+}
+
+a0=$(area 0)
+a1=$(area 1)
+[ -z "$a0" ] || [ -z "$a1" ] && { echo "Display detection failed"; exit 1; }
+
+if [ "$a0" -lt "$a1" ]; then
+  cover=0; main=1
+else
+  cover=1; main=0
+fi
+
+adb -s "$serial" shell wm density "$COVER_DPI" -d "$cover" &&
+adb -s "$serial" shell wm density "$MAIN_DPI" -d "$main" &&
+echo "Cover $COVER_DPI, main $MAIN_DPI"
