@@ -24,7 +24,25 @@ get_serial() {
   adb devices | awk 'NR>1 && $2=="device" {print $1; exit}'
 }
 
+switch_tcpip() {
+  case "$serial" in *:5555) return ;; esac
+  adb -s "$serial" tcpip 5555 >/dev/null 2>&1 || return
+  adb disconnect "$serial" >/dev/null 2>&1
+  serial=""
+  for i in 1 2 3 4 5; do
+    sleep 1
+    timeout 5 adb connect localhost:5555 >/dev/null 2>&1
+    serial=$(get_serial)
+    [ -n "$serial" ] && return
+  done
+}
+
 serial=$(get_serial)
+
+if [ -z "$serial" ]; then
+  timeout 5 adb connect localhost:5555 >/dev/null 2>&1
+  serial=$(get_serial)
+fi
 
 if [ -z "$serial" ]; then
   echo "Scanning..."
@@ -41,8 +59,10 @@ if [ -z "$serial" ]; then
   read -rp "Port: " port
   adb connect "localhost:$port" >/dev/null 2>&1
   serial=$(get_serial)
-  [ -z "$serial" ] && { echo "Connection failed"; exit 1; }
 fi
+
+[ -n "$serial" ] && switch_tcpip
+[ -z "$serial" ] && { echo "Connection failed"; exit 1; }
 
 area() {
   adb -s "$serial" shell wm size -d "$1" 2>/dev/null \
