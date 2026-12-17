@@ -3,8 +3,12 @@
 TMPDIR="${TMPDIR:-/tmp}"
 cd "$TMPDIR" || exit 2
 
+# Cant be removed:
+#   com.knox.vpn.proxyhandler
+#   com.osp.app.signin
+#   com.samsung.android.fmm
+#   com.samsung.android.honeyboard
 PACKAGE_KEEP="
-android.auto_generated_rro__
 com.android.DeviceAsWebcam
 com.android.apps.tag
 com.android.bips
@@ -103,20 +107,15 @@ com.google.euiccpixel.overlay.*
 com.google.euiccpixel.permissions
 com.google.pixel.camera.*
 com.google.pixel.iwlan
+com.knox.vpn.proxyhandler
 com.motorola.camera3
 com.motorola.camera3.*
 com.motorola.launcherconfig
 com.motorola.mobiledesktop.core
 com.motorola.nfc
-com.qualcomm.location
-com.sec.location.nfwlocationprivacy
-com.sec.location.nsflp2
-com.whatsapp
-org.simalliance.openmobileapi.*
+com.osp.app.signin
 com.qti.snapdragon.qdcm_ff
-com.samsung.SMT
-com.samsung.SMT.lang_en_us_l03
-com.samsung.SMT.lang_ko_kr_r00
+com.qualcomm.location
 com.samsung.advp.imssettings
 com.samsung.android.app.aodservice
 com.samsung.android.app.dressroom
@@ -130,7 +129,9 @@ com.samsung.android.cameraxservice
 com.samsung.android.container
 com.samsung.android.dynamiclock
 com.samsung.android.emergency
+com.samsung.android.fmm
 com.samsung.android.forest
+com.samsung.android.honeyboard
 com.samsung.android.incallui
 com.samsung.android.kgclient
 com.samsung.android.knox.attestation
@@ -141,7 +142,6 @@ com.samsung.android.knox.pushmanager
 com.samsung.android.lool
 com.samsung.android.mdm
 com.samsung.android.provider.filterprovider
-com.samsung.android.svcagent
 com.samsung.android.themecenter
 com.samsung.android.vexfwk.service
 com.samsung.android.video
@@ -159,8 +159,12 @@ com.sec.android.gallery3d
 com.sec.android.provider.badge
 com.sec.android.sdhms
 com.sec.enterprise.knox.cloudmdm.smdms
+com.sec.location.nfwlocationprivacy
+com.sec.location.nsflp2
 com.sec.sve
+com.whatsapp
 com.wsomacp
+org.simalliance.openmobileapi.*
 vendor.qti.data.txpwradmin
 "
 
@@ -193,6 +197,7 @@ com.google.android.apps.adm
 com.google.android.apps.ads.publisher
 com.google.android.apps.adwords
 com.google.android.apps.ai.icons
+com.google.android.apps.aiwallpapers
 com.google.android.apps.assistant
 com.google.android.apps.authenticator2
 com.google.android.apps.blogger
@@ -258,6 +263,7 @@ com.google.android.apps.santatracker
 com.google.android.apps.scone
 com.google.android.apps.searchlite
 com.google.android.apps.setupwizard.searchselector
+com.google.android.apps.stargate
 com.google.android.apps.subscriptions.red
 com.google.android.apps.tachyon
 com.google.android.apps.tasks
@@ -377,18 +383,33 @@ DESAMSUNG="
 com.kt.serviceagent
 com.lguplus.lgugpsnwps
 com.osp.app.signin
+com.samsung.SMT
+com.samsung.SMT.lang_en_us_l03
+com.samsung.SMT.lang_es_mx_f00
+com.samsung.SMT.lang_es_us_l01
+com.samsung.SMT.lang_ko_kr_r00
+com.samsung.SMT.lang_pt_br_l01
+com.samsung.accessory.budsunitemgr
 com.samsung.android.agent.storage
 com.samsung.android.aicore
+com.samsung.android.app.aodservice
 com.samsung.android.app.earphonetypec
 com.samsung.android.app.find
+com.samsung.android.app.interpreter
 com.samsung.android.app.readingglass
+com.samsung.android.app.vex.scanner
 com.samsung.android.bixby.ondevice.enus
 com.samsung.android.bixby.ondevice.kokr
 com.samsung.android.callassistant
+com.samsung.android.coldwalletservice
+com.samsung.android.da.daagent
 com.samsung.android.digitallegacy
 com.samsung.android.drivingplus
+com.samsung.android.emergency
+com.samsung.android.fast
 com.samsung.android.fmm
 com.samsung.android.gru
+com.samsung.android.honeyboard
 com.samsung.android.hwresourceshare
 com.samsung.android.intellivoiceservice
 com.samsung.android.knox.analytics.uploader
@@ -397,23 +418,41 @@ com.samsung.android.mcf.autohotspot
 com.samsung.android.mhs.ai
 com.samsung.android.nmt.apps.t2t.languagepack.enko
 com.samsung.android.offline.languagemodel
+com.samsung.android.photoremasterservice
+com.samsung.android.privateaccesstokens
+com.samsung.android.rampart
+com.samsung.android.satellite.pointing.ui
+com.samsung.android.scs
+com.samsung.android.securitybrief
 com.samsung.android.service.aircommand
 com.samsung.android.service.airviewdictionary
+com.samsung.android.service.peoplestripe
+com.samsung.android.service.tagservice
 com.samsung.android.setting.multisound
+com.samsung.android.skpm.agent
+com.samsung.android.smartsuggestions
 com.samsung.android.ssco
 com.samsung.android.svcagent
 com.samsung.android.vision.model
 com.samsung.android.visual.cloudcore
+com.samsung.android.wallpaper.live
 com.samsung.android.warrantycare
+com.samsung.android.widget.pictureframe
+com.samsung.app.newtrim
 com.samsung.desktopsystemui
+com.samsung.gpuwatchapp
 com.samsung.hidden.OPENMarket
 com.samsung.mediasearch
 com.samsung.mfcontents
 com.samsung.petservice
 com.samsung.sree
+com.samsung.videoscan
 com.sec.android.app.desktoplauncher
+com.sec.android.app.magnifier
 com.sec.android.app.samsungapps
+com.sec.android.app.vepreload
 com.sec.android.desktopmode.uiservice
+com.sec.android.widgetapp.easymodecontactswidget
 com.sec.mhs.smarttethering
 com.sec.penup
 com.skt.hps20client
@@ -538,7 +577,6 @@ else
 fi
 
 echo "########### User $user"
-[ -n "$RESTORE" ] && printf '%s\n' "$RESTORE" | sed 's/^/re-enable (in keep list): /'
 [ -n "$SELECTED" ] && printf '%s\n' "$SELECTED" | sed 's/^/remove: /'
 if [ -z "$RESTORE$SELECTED" ]; then
 	echo "Nothing to do: $(grep -c . <<< "$ENABLED") packages enabled for user $user, none on the removal list, no kept package disabled."
@@ -560,4 +598,4 @@ for pkg in $SELECTED; do
 done
 
 adb shell ime disable com.samsung.android.honeyboard/.service.HoneyBoardService
-adb shell pm list packages -d --user "$user" | xargs -I{} adb shell pm uninstall --user "$user" {}
+adb shell pm list packages -s -d --user "$user" | xargs -I{} adb shell pm uninstall --user "$user" {}
