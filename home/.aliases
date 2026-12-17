@@ -22,7 +22,3 @@ export PATH=$PATH:/usr/sbin:/usr/local/sbin
 PATH=$(printf %s "$PATH" | awk -v RS=: '!seen[$0]++ {printf "%s%s", sep, $0; sep = ":"}')
 export EDITOR=vim
 export COLORTERM=truecolor
-
-alias claude="~/clampdown claude --gh --append-system-prompt-file ~/dotfiles/chats/AGENTS.md -- --settings '{\"preferredNotifChannel\":\"terminal_bell\"}' --autocompact 384k --dangerously-skip-permissions  --effort max --model 'claude-opus-4-7[1m]'"
-alias claude-opus="~/clampdown claude --cpus 16 --memory 16g --gh --append-system-prompt-file ~/dotfiles/chats/AGENTS.md -- --settings '{\"preferredNotifChannel\":\"terminal_bell\"}' --dangerously-skip-permissions  --effort high --model claude-opus-5-5"
-alias pi="~/clampdown pi --env-file ~/.config/clampdown/clampdownrc-pi --gh --append-system-prompt-file ~/dotfiles/chats/AGENTS.md -- --model opencode-go/glm-5.3-flash --thinking max"
