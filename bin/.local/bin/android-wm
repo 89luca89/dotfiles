@@ -1,7 +1,7 @@
 #!/data/data/com.termux/files/usr/bin/bash
 
 COVER_DPI=420
-MAIN_DPI=350
+MAIN_DPI=330
 STAMP=~/.fold-density-last
 
 now=$(date +%s)
