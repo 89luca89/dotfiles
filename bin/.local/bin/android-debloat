@@ -549,18 +549,15 @@ PROTECT="$PROTECT"$'\n'"${ime%%/*}"
 
 # Packages to disable: each entry and its sub-packages (entry + "."),
 # with the keep list applied to sub-packages too
-SELECTED=""
-for package in $PACKAGE_REMOVE; do
-	re="${package//./\\.}"
-	for subpkg in $(printf '%s\n' "$ENABLED" | grep -E "^${re}(\.|$)" | grep -Evf "$TMPDIR/keep_list"); do
-		if printf '%s\n' "$PROTECT" | grep -qx "$subpkg"; then
-			echo "skipping $subpkg (current default app)"
-			continue
-		fi
-		SELECTED="$SELECTED$subpkg"$'\n'
-	done
-done
-SELECTED="$(printf '%s' "$SELECTED" | sort -u)"
+SELECTED="$(printf '%s\n' "$ENABLED" | awk '
+	NR == FNR { remove[$0]; next }
+	{
+		for (p = $0; p != ""; sub(/\.?[^.]*$/, "", p))
+			if (p in remove) { print; next }
+	}' <(printf '%s\n' "$PACKAGE_REMOVE") - | grep -Evf "$TMPDIR/keep_list" | sort -u)"
+printf '%s\n' "$PROTECT" | lines > "$TMPDIR/protect_list"
+printf '%s\n' "$SELECTED" | grep -xFf "$TMPDIR/protect_list" | sed 's/.*/skipping & (current default app)/'
+SELECTED="$(printf '%s\n' "$SELECTED" | grep -vxFf "$TMPDIR/protect_list")"
 
 # Kept packages to bring back. Main user: disabled or uninstalled ones.
 # Other users (work profile): only disabled ones - a profile is meant to
@@ -575,6 +572,9 @@ else
 		grep -Ef "$TMPDIR/keep_list" -e "^($(paste -sd'|' "$TMPDIR/keep_work_list" | sed 's/\./\\./g'))\$" || true
 	} | sort -u)"
 fi
+RESTORE="$(for pkg in $RESTORE; do
+	adb shell dumpsys package "$pkg" | grep -q "User $user: .*installed=true .*enabled=4 " || echo "$pkg"
+done)"
 
 echo "########### User $user"
 [ -n "$SELECTED" ] && printf '%s\n' "$SELECTED" | sed 's/^/remove: /'
