@@ -8,6 +8,12 @@ cd "$TMPDIR" || exit 2
 #   com.osp.app.signin
 #   com.samsung.android.fmm
 #   com.samsung.android.honeyboard
+# Keeping because they are ok
+#   com.android.messaging
+#   com.samsung.android.dialer
+#   com.samsung.android.app.contacts
+#   com.samsung.android.calendar
+#   com.sec.android.app.voicenote
 PACKAGE_KEEP="
 com.android.DeviceAsWebcam
 com.android.apps.tag
@@ -22,6 +28,7 @@ com.android.credentialmanager
 com.android.deskclock
 com.android.emergency
 com.android.managedprovisioning
+com.android.messaging
 com.android.mms.service
 com.android.musicfx
 com.android.networkstack.overlay
@@ -118,15 +125,18 @@ com.qti.snapdragon.qdcm_ff
 com.qualcomm.location
 com.samsung.advp.imssettings
 com.samsung.android.app.aodservice
+com.samsung.android.app.contacts
 com.samsung.android.app.dressroom
 com.samsung.android.app.smartcapture
 com.samsung.android.app.telephonyui.esimclient
 com.samsung.android.bbc.bbcagent
 com.samsung.android.biometrics.app.setting
 com.samsung.android.bluelightfilter
+com.samsung.android.calendar
 com.samsung.android.camerasdkservice
 com.samsung.android.cameraxservice
 com.samsung.android.container
+com.samsung.android.dialer
 com.samsung.android.dynamiclock
 com.samsung.android.emergency
 com.samsung.android.fmm
@@ -154,6 +164,7 @@ com.sec.android.app.camera
 com.sec.android.app.launcher
 com.sec.android.app.popupcalculator
 com.sec.android.app.soundalive
+com.sec.android.app.voicenote
 com.sec.android.easyonehand
 com.sec.android.gallery3d
 com.sec.android.provider.badge
